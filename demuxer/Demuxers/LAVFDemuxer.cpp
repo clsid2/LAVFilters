@@ -501,16 +501,9 @@ trynoformat:
             m_avFormat->iformat->name, time(nullptr) - m_timeOpening));
     m_timeOpening = 0;
 
-    // The "reconnect" option does not cover non-seekable http streams. A reconnect restarts those from the beginning, so
-    // only allow it for what looks like a live stream (unknown size), in a format that can be picked up at any point.
-    if (m_avFormat->pb && !(m_avFormat->flags & AVFMT_FLAG_CUSTOM_IO) && !m_avFormat->pb->seekable &&
-        avio_size(m_avFormat->pb) < 0 &&
-        (strcmp(m_avFormat->iformat->name, "mp3") == 0 || strcmp(m_avFormat->iformat->name, "aac") == 0 ||
-         strcmp(m_avFormat->iformat->name, "mpegts") == 0))
-    {
-        // fails harmlessly for protocols other than http
+    // Reconnect live http streams. Skip known sizes: a file would restart from the beginning.
+    if (m_avFormat->pb && avio_size(m_avFormat->pb) < 0)
         av_opt_set_int(m_avFormat->pb, "reconnect_streamed", 1, AV_OPT_SEARCH_CHILDREN);
-    }
 
     CHECK_HR(hr = InitAVFormat(pszFileName, bForce));
 
