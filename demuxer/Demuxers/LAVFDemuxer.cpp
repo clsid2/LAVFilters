@@ -501,6 +501,10 @@ trynoformat:
             m_avFormat->iformat->name, time(nullptr) - m_timeOpening));
     m_timeOpening = 0;
 
+    // Reconnect live http streams. Skip known sizes: a file would restart from the beginning.
+    if (m_avFormat->pb && avio_size(m_avFormat->pb) < 0)
+        av_opt_set_int(m_avFormat->pb, "reconnect_streamed", 1, AV_OPT_SEARCH_CHILDREN);
+
     CHECK_HR(hr = InitAVFormat(pszFileName, bForce));
 
     SAFE_CO_FREE(fileName);
